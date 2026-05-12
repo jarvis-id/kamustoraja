@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamus Toraja Online (Web Scraper)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #0F172A;
+            --surface: #1E293B;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border: #334155;
+            --success: #34D399;
+            --error: #F87171;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.5s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #A78BFA, #4F46E5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 20px;
+            height: 20px;
+        }
+
+        .translate-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .translate-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .translate-btn:disabled {
+            background-color: var(--border);
+            cursor: not-allowed;
+            color: var(--text-muted);
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .result-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .result-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-word {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #A78BFA;
+            margin-bottom: 1rem;
+        }
+
+        .source-link {
+            font-size: 0.8rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+            background-color: var(--surface);
+            border-radius: 12px;
+            border: 1px dashed var(--border);
+        }
+
+        .loader {
+            border: 3px solid var(--surface);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px auto;
+        }
+
+        .status-text {
+            color: var(--success);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 8px;
+            background: rgba(52, 211, 153, 0.1);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Kamus Toraja</h1>
+            <p>Terjemahan Online (Web Scraper API)</p>
+            <div class="status-text">✅ Siap Memanggil Perpustakaan Online</div>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="searchInput" placeholder="Ketik kata bahasa Indonesia...">
+            </div>
+            <button id="translateBtn" class="translate-btn">Translate</button>
+        </div>
+
+        <div class="results" id="resultsContainer">
+            <div class="empty-state">
+                Ketik kata di atas lalu tekan "Translate" untuk menarik data dari website kamus secara online.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const translateBtn = document.getElementById('translateBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Fungsi ini akan melakukan FETCH online ke website kamus
+        // Menggunakan CORS Proxy (allorigins.win) agar browser mengizinkan scraping dari file HTML lokal
+        async function fetchOnlineTranslation(word) {
+            // Target website yang akan di-scrape (Kamus Daerah / Glosbe)
+            // Sebagai contoh, kita men-scrape pencarian dari Glosbe
+            const targetUrl = `https://glosbe.com/id/sda/${encodeURIComponent(word)}`;
+            
+            // CORS Proxy untuk membypass batasan keamanan browser
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+
+            try {
+                const response = await fetch(proxyUrl);
+                if (!response.ok) throw new Error('Network response was not ok.');
+                
+                const data = await response.json();
+                const htmlText = data.contents; // Ini adalah kode HTML mentah dari website target
+
+                // Parsing HTML mentah menjadi objek DOM yang bisa dicari menggunakan Javascript
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, 'text/html');
+
+                // MENCARI HASIL TERJEMAHAN DARI HTML YANG DI-SCRAPE
+                // (Setiap website memiliki struktur class HTML yang berbeda)
+                // Glosbe biasanya menyimpan terjemahan utama di elemen dengan class .translation
+                let translationResult = null;
+                
+                // Mencoba mencari elemen terjemahan
+                const translationElements = doc.querySelectorAll('.translation__item__phrase, .translation, .phrase-translation, .text-info');
+                
+                if (translationElements && translationElements.length > 0) {
+                    // Ambil teks terjemahan pertama yang ditemukan
+                    translationResult = translationElements[0].textContent.trim();
+                } else {
+                    // Coba cari di elemen list jika tidak ketemu
+                    const listItems = doc.querySelectorAll('.list-group-item h3');
+                    if(listItems.length > 0) {
+                        translationResult = listItems[0].textContent.trim();
+                    }
+                }
+
+                return {
+                    success: true,
+                    word: word,
+                    translation: translationResult,
+                    sourceUrl: targetUrl
+                };
+
+            } catch (error) {
+                console.error("Error scraping online dictionary:", error);
+                return {
+                    success: false,
+                    word: word,
+                    errorMsg: error.message
+                };
+            }
+        }
+
+        async function handleTranslate() {
+            const query = searchInput.value.trim();
+            
+            if (query === '') return;
+
+            translateBtn.disabled = true;
+            resultsContainer.innerHTML = `
+                <div style="text-align: center; padding: 3rem;">
+                    <div class="loader"></div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">
+                        Memanggil perpustakaan online...<br>
+                        (Mencari terjemahan untuk "${query}")
+                    </div>
+                </div>
+            `;
+
+            // Proses pemanggilan API/Scraper Online
+            const result = await fetchOnlineTranslation(query);
+
+            resultsContainer.innerHTML = '';
+
+            if (!result.success) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state" style="border-color: var(--error);">
+                        <b style="color: var(--error)">Koneksi Gagal</b><br>
+                        Gagal menghubungi perpustakaan online.<br>
+                        Pastikan Anda terhubung ke internet.
+                    </div>
+                `;
+            } else if (result.translation) {
+                // Berhasil menemukan terjemahan!
+                resultsContainer.innerHTML = `
+                    <div class="result-card">
+                        <div class="result-title">Terjemahan Toraja</div>
+                        <div class="result-word">${result.translation}</div>
+                        <a href="${result.sourceUrl}" target="_blank" class="source-link">
+                            Lihat sumber asli &nearr;
+                        </a>
+                    </div>
+                `;
+            } else {
+                // HTML berhasil ditarik, tapi kata tidak ditemukan di website tersebut
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        Kata "<b>${query}</b>" tidak ditemukan di perpustakaan online (Glosbe/Kamus).<br><br>
+                        <a href="${result.sourceUrl}" target="_blank" class="source-link">
+                            Cek pencarian langsung di website sumber &nearr;
+                        </a>
+                    </div>
+                `;
+            }
+
+            translateBtn.disabled = false;
+        }
+
+        translateBtn.addEventListener('click', handleTranslate);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleTranslate();
+        });
+    </script>
+</body>
+</html>
